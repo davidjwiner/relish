@@ -83,4 +83,13 @@ export default defineSchema({
     .index('by_thread', ['threadId'])
     .index('by_user', ['userId'])
     .index('by_next_review', ['nextReviewAt']),
+  // How each thread's latest durable reply turn ended (from Agent's
+  // onSaveMessages hook). A turn that fails before the model runs leaves no
+  // assistant message, so this is the only place the UI can learn about it.
+  replyOutcomes: defineTable({
+    threadId: v.string(),
+    promptMessageId: v.string(),
+    outcome: v.string(),
+    reason: v.string(),
+  }).index('by_thread', ['threadId']),
 });

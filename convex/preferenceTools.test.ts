@@ -26,6 +26,17 @@ vi.mock('@convex-dev/ai-sdk-provider', async () => {
       }),
   };
 });
+
+// Durable turns run as scheduled jobs; let them (and follow-ups) finish.
+async function drain(t: {
+  finishInProgressScheduledFunctions: () => Promise<void>;
+}) {
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 5));
+    await t.finishInProgressScheduledFunctions();
+  }
+}
+
 it('answers a preference statement without saving or starting background work', async () => {
   const t = convexTest(schema, import.meta.glob('./**/*.ts'));
   agentTest.register(t); // No Workflow registration: ordinary chat must not invoke it.
@@ -36,7 +47,7 @@ it('answers a preference statement without saving or starting background work', 
   const saved = await a.mutation(api.chat.send, {
     prompt: 'I like Noah Kahan',
   });
-  await a.action(api.chat.generate, saved);
+  await drain(t);
   const page = await a.query(api.preferences.list, {
     paginationOpts: { cursor: null, numItems: 30 },
   });

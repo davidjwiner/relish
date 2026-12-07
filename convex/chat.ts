@@ -3,18 +3,18 @@ import {
   abortStream,
   listStreams,
   createThread,
-  saveMessage,
   listUIMessages,
   syncStreams,
   vStreamArgs,
+  vOnSaveMessagesArgs,
 } from '@convex-dev/agent';
 import { paginationOptsValidator, getServiceToken } from 'convex/server';
 import { ConvexError, v } from 'convex/values';
-import { api, components } from './_generated/api';
+import { components, internal } from './_generated/api';
 import {
+  internalMutation,
   mutation,
   query,
-  action,
   type QueryCtx,
   type MutationCtx,
 } from './_generated/server';
@@ -54,6 +54,14 @@ async function ownedThread(
   }
 }
 
+async function clearReplyOutcome(ctx: MutationCtx, threadId: string) {
+  const row = await ctx.db
+    .query('replyOutcomes')
+    .withIndex('by_thread', (q) => q.eq('threadId', threadId))
+    .unique();
+  if (row) await ctx.db.delete(row._id);
+}
+
 async function requireThread(ctx: QueryCtx | MutationCtx, threadId: string) {
   const thread = await ownedThread(ctx, threadId, await currentUser(ctx));
   if (!thread) throw new ConvexError('CONVERSATION_UNAVAILABLE');
@@ -72,7 +80,19 @@ export const getThread = query({
   args: { threadId: v.string() },
   handler: async (ctx, { threadId }) => {
     const thread = await ownedThread(ctx, threadId, await currentUser(ctx));
-    return thread ? { title: thread.title ?? 'Conversation' } : null;
+    if (!thread) return null;
+    const reply = await ctx.db
+      .query('replyOutcomes')
+      .withIndex('by_thread', (q) => q.eq('threadId', threadId))
+      .unique();
+    return {
+      title: thread.title ?? 'Conversation',
+      // 'failed' → retryable; 'exhausted' → out of retries or a hard model error.
+      replyFailure:
+        reply && (reply.outcome === 'failed' || reply.outcome === 'exhausted')
+          ? (reply.outcome as 'failed' | 'exhausted')
+          : null,
+    };
   },
 });
 export const deleteThread = mutation({
@@ -97,6 +117,7 @@ export const deleteThread = mutation({
         await cancel(ctx, components.workflow, workflowId);
     }
     if (preferenceState) await ctx.db.delete(preferenceState._id);
+    await clearReplyOutcome(ctx, threadId);
     const streams = await listStreams(ctx, components.agent, {
       threadId,
       includeStatuses: ['streaming'],
@@ -153,10 +174,15 @@ export const send = mutation({
         userId,
         title: prompt.replace(/\s+/g, ' ').slice(0, 60),
       });
-    const { messageId } = await saveMessage(ctx, components.agent, {
+    await clearReplyOutcome(ctx, threadId);
+    // Durable turn: the reply job is scheduled in this same transaction, so a
+    // saved prompt always gets a reply attempt even if the browser goes away.
+    const { messageId } = await musicAgent.saveMessage(ctx, {
       threadId,
       userId,
       prompt,
+      skipEmbeddings: true,
+      generate: internal.chat.generateReply,
     });
     const [message] = await ctx.runQuery(
       components.agent.messages.getMessagesByIds,
@@ -183,52 +209,39 @@ export const send = mutation({
     return { threadId, promptMessageId: messageId };
   },
 });
-// Called directly by the browser. Agent owns messages and stream state entirely.
-export const generate = action({
-  args: { threadId: v.string(), promptMessageId: v.string() },
-  handler: async (ctx, args): Promise<void> => {
-    if (!(await ctx.runQuery(api.chat.getThread, { threadId: args.threadId })))
-      throw new ConvexError('CONVERSATION_UNAVAILABLE');
-    const [prompt] = await ctx.runQuery(
-      components.agent.messages.getMessagesByIds,
-      { messageIds: [args.promptMessageId] },
-    );
-    if (
-      !prompt ||
-      prompt.threadId !== args.threadId ||
-      prompt.message?.role !== 'user'
-    )
-      throw new ConvexError('INVALID_MESSAGE');
+// The durable turn's job. The component schedules it from `send`, records each
+// finished step, and on a crash or transient failure re-runs it (after 2s, then
+// 10s), replaying recorded steps instead of re-calling the model.
+export const generateReply = musicAgent.generateAction({
+  maxOutputTokens: 8192,
+  maxRetries: 0,
+  providerOptions: { convexGateway: { reasoningEffort: 'medium' } },
+  prepareCall: async () => {
     try {
       await getServiceToken('ai-gateway');
     } catch {
+      // ConvexError = not retried automatically; the turn ends "failed".
       throw new ConvexError('GATEWAY_UNAVAILABLE');
     }
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 120_000);
-    try {
-      const result = await musicAgent.streamText(
-        ctx,
-        { threadId: args.threadId },
-        {
-          promptMessageId: args.promptMessageId,
-          abortSignal: controller.signal,
-          maxOutputTokens: 8192,
-          maxRetries: 0,
-          providerOptions: { convexGateway: { reasoningEffort: 'medium' } },
-        },
-        { saveStreamDeltas: { throttleMs: 100 } },
-      );
-      if (
-        ['error', 'length'].includes(await result.finishReason) ||
-        !(await result.text).trim()
-      )
-        throw new Error('Incomplete response');
-    } catch {
-      throw new ConvexError('GENERATION_FAILED');
-    } finally {
-      clearTimeout(timeout);
-    }
+    return {};
+  },
+});
+// Replaces the old browser-driven `generate` action for the Retry button.
+export const retry = mutation({
+  args: { threadId: v.string() },
+  handler: async (ctx, { threadId }) => {
+    await requireThread(ctx, threadId);
+    await clearReplyOutcome(ctx, threadId);
+    return musicAgent.retryGeneration(ctx, { threadId });
+  },
+});
+// Agent calls this after its saves; `ended` arrives once per finished turn.
+export const onAgentSave = internalMutation({
+  args: vOnSaveMessagesArgs,
+  handler: async (ctx, { threadId, ended }) => {
+    if (!ended || ended.outcome === 'deleted') return;
+    await clearReplyOutcome(ctx, threadId);
+    await ctx.db.insert('replyOutcomes', { threadId, ...ended });
   },
 });
 export const stop = mutation({

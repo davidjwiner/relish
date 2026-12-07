@@ -18,29 +18,32 @@ importers:
         specifier: 0.41.1
         version: 0.41.1
       '@convex-dev/agent':
-        specifier: ^0.7.2
-        version: 0.7.2(@ai-sdk/provider-utils@5.0.36(zod@3.25.76))(@ai-sdk/provider@4.0.10)(ai@7.0.93(zod@3.25.76))(convex-helpers@0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.45.0(react@19.2.8))(react@19.2.8)
+        specifier: 0.7.12-beta.0
+        version: 0.7.12-beta.0(@ai-sdk/provider-utils@5.0.88(zod@3.25.76))(@ai-sdk/provider@4.0.40)(ai@7.1.1(zod@3.25.76))(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.51.1(react@19.2.8))(react@19.2.8)
       '@convex-dev/ai-sdk-provider':
         specifier: 0.2.0-alpha.1
-        version: 0.2.0-alpha.1(ai@7.0.93(zod@3.25.76))(convex@1.45.0(react@19.2.8))(zod@3.25.76)
+        version: 0.2.0-alpha.1(ai@7.1.1(zod@3.25.76))(convex@1.51.1(react@19.2.8))(zod@3.25.76)
       '@convex-dev/auth':
         specifier: 0.0.95
-        version: 0.0.95(@auth/core@0.41.1)(convex@1.45.0(react@19.2.8))(react@19.2.8)
+        version: 0.0.95(@auth/core@0.41.1)(convex@1.51.1(react@19.2.8))(react@19.2.8)
       '@convex-dev/static-hosting':
         specifier: 0.2.1
-        version: 0.2.1(convex@1.45.0(react@19.2.8))(react@19.2.8)
+        version: 0.2.1(convex@1.51.1(react@19.2.8))(react@19.2.8)
       '@convex-dev/workflow':
         specifier: ^0.4.6
-        version: 0.4.6(@convex-dev/workpool@0.4.11(convex-helpers@0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.45.0(react@19.2.8))(react@19.2.8))(convex-helpers@0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.45.0(react@19.2.8))
+        version: 0.4.6(@convex-dev/workpool@0.4.11(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.51.1(react@19.2.8))(react@19.2.8))(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.51.1(react@19.2.8))
       '@exalabs/convex-exa':
         specifier: ^0.1.1
-        version: 0.1.1(convex@1.45.0(react@19.2.8))(zod@3.25.76)
+        version: 0.1.1(convex@1.51.1(react@19.2.8))(zod@3.25.76)
       ai:
-        specifier: ^7.0.93
-        version: 7.0.93(zod@3.25.76)
+        specifier: ^7.1.1
+        version: 7.1.1(zod@3.25.76)
       convex:
-        specifier: 1.45.0
-        version: 1.45.0(react@19.2.8)
+        specifier: 1.51.1
+        version: 1.51.1(react@19.2.8)
+      convex-helpers:
+        specifier: ^0.1.138
+        version: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76)
       lucide-react:
         specifier: ^1.43.0
         version: 1.43.0(react@19.2.8)
@@ -59,7 +62,7 @@ importers:
     devDependencies:
       '@convex-dev/eslint-plugin':
         specifier: ^4.0.0
-        version: 4.0.0(convex@1.45.0(react@19.2.8))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+        version: 4.0.0(convex@1.51.1(react@19.2.8))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
       '@edge-runtime/vm':
         specifier: ^5.0.0
         version: 5.0.0
@@ -83,7 +86,7 @@ importers:
         version: 6.1.1(vite@8.2.2(@types/node@26.5.0)(esbuild@0.27.0)(jiti@2.7.0))
       convex-test:
         specifier: ^0.0.56
-        version: 0.0.56(convex@1.45.0(react@19.2.8))
+        version: 0.0.56(convex@1.51.1(react@19.2.8))
       eslint:
         specifier: ^9.39.5
         version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
@@ -123,8 +126,8 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/gateway@4.0.75':
-    resolution: {integrity: sha512-HOnhw3oXtBnboBF7kAKipjToCN6+5w6EuukiUKiULcxBitS+vbHRRv9IUBcq+Z1wkXcJjfywKrt5r++I6OYyXg==}
+  '@ai-sdk/gateway@4.0.163':
+    resolution: {integrity: sha512-ueAF0MX1UqYHilDIXWjnNkwJBrMu8xHU7rCFGgm7zt1r1soxYETQ8HQybl+9oVQSXNSvWKZ3RgHKJFeLOPE6Qg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -153,18 +156,18 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/provider-utils@5.0.36':
-    resolution: {integrity: sha512-MFXBn6XDyf37PNQAge/HTatPJE8Vmg/g/w4WPtjSV53jq8FKAzoaN5+43hsdQa9bqgN+/13jxug9ChvsG+godQ==}
+  '@ai-sdk/provider-utils@5.0.88':
+    resolution: {integrity: sha512-uo+8dBXdAMFSszHEKz29N3iY8WtK5fQQytcw4DDXPAfxq8vCfmVfq7bOJiAJpRCfBTihQKWVQd2Pc/2UTuctEg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/provider@4.0.10':
-    resolution: {integrity: sha512-fX2ENAc7iDpZ+Wp4+Rk06Usn/Ys7dI9uAkGv0jlF6XVrW13NkRWx5Ou+U6lIM2E1fTLkCs16GGrUAaVvroag7A==}
-    engines: {node: '>=22'}
-
   '@ai-sdk/provider@4.0.3':
     resolution: {integrity: sha512-e0CpNWJUY7OxAFAnCZkw+ri9QOHWwTs1tXP42782KFGCU07qt8NiXCrCVowyCB5dP2r5/Uls+g2oPd8kOJn9dw==}
+    engines: {node: '>=22'}
+
+  '@ai-sdk/provider@4.0.40':
+    resolution: {integrity: sha512-NtOF+ZFG6L1LIADoPAWy3yKMJgUOMlnB26eF/Qo9G5rMT6QkorqjJ03jX+i0t0Qm8fpC6ZkL7cInn92r6cmngA==}
     engines: {node: '>=22'}
 
   '@ai-sdk/provider@4.0.7':
@@ -318,15 +321,15 @@ packages:
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
 
-  '@convex-dev/agent@0.7.2':
-    resolution: {integrity: sha512-TdsOfQ6znHz2Ha+6z5iNFa9qBPF+vi0GNYECQpjLBFbPWSmVNd51y6a8zMUspBnvHd5TTCWHpycr5xgjtjs3tw==}
+  '@convex-dev/agent@0.7.12-beta.0':
+    resolution: {integrity: sha512-sMOcmoMkvmisdE/VvdkhubAUhZiW/8pRpMuQcwVyrvQfEZeSWRBu6/nK0RhDmBTRfHo37th+qlJM6Xecu8BdPw==}
     engines: {node: '>=22'}
     peerDependencies:
       '@ai-sdk/provider': ^4.0.0
       '@ai-sdk/provider-utils': ^5.0.0
-      ai: ^7.0.0
-      convex: ^1.24.8
-      convex-helpers: ^0.1.103
+      ai: ^7.0.129
+      convex: ^1.46.0
+      convex-helpers: ^0.1.127
       react: ^18.3.1 || ^19.0.0
     peerDependenciesMeta:
       react:
@@ -1737,8 +1740,8 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
-  ai@7.0.93:
-    resolution: {integrity: sha512-CJss6zb9mlltk/mCr8qom20NBnqEQxVawkqwtT62tCwsxilZpXfHNRMRwcS3XRpzdP1kEluVuDBUayYWEEd95g==}
+  ai@7.1.1:
+    resolution: {integrity: sha512-P9LEBIcPs7X8ZQLoEP2wVdOP+l3tjEVn89B91W2R3XSdSpKOXhT/+Ofe+mDOIcA/D4m8aABbmDuIOqiBtBepOA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -1854,13 +1857,14 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
-  convex-helpers@0.1.124:
-    resolution: {integrity: sha512-Gbu/jq6I3x5Y51cXP5c7+CI3t15vX5Xi2G0tOym3rxpBtYqrI+qWwxkqZgJYrHHccY42wZudB8h6kS3fak8Aeg==}
+  convex-helpers@0.1.138:
+    resolution: {integrity: sha512-tNbionLH90yhyB0OyvaKqLayBYGHKucSlaBOjPmRm4SBPHIlQpEO376M4JrXVYzn1/90OTljP9rWzKvBIWpRWg==}
     hasBin: true
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
-      convex: ^1.43.0
+      convex: ^1.49.0
       hono: ^4.0.5
+      prettier: ^3.0.0
       react: ^17.0.2 || ^18.0.0 || ^19.0.0
       typescript: ^5.5 || ^6.0.0 || ^7.0.0
       zod: ^3.25.0 || ^4.0.0
@@ -1868,6 +1872,8 @@ packages:
       '@standard-schema/spec':
         optional: true
       hono:
+        optional: true
+      prettier:
         optional: true
       react:
         optional: true
@@ -1881,9 +1887,9 @@ packages:
     peerDependencies:
       convex: ^1.43.0
 
-  convex@1.45.0:
-    resolution: {integrity: sha512-AV3B56Ptu/14d76g3urBJ50dwpiZa6uJaLT84OWox5aCwZIJiuAamdjv3lLHDzs8vv5kC31anEZohhUe3qJ2bA==}
-    engines: {node: '>=20.0.0', npm: '>=7.0.0'}
+  convex@1.51.1:
+    resolution: {integrity: sha512-LAtNLHcSmLJrzIGi+NieEqeDrRv5APTeNFaNsp7PVY98LM4e5VDZer8JRoGe0mXCcg2oAVOUTsP4QjivKkOiow==}
+    engines: {node: '>=22.0.0', npm: '>=7.0.0'}
     hasBin: true
     peerDependencies:
       '@auth0/auth0-react': ^2.0.1
@@ -3041,10 +3047,10 @@ snapshots:
       '@ai-sdk/provider-utils': 5.0.28(zod@3.25.76)
       zod: 3.25.76
 
-  '@ai-sdk/gateway@4.0.75(zod@3.25.76)':
+  '@ai-sdk/gateway@4.0.163(zod@3.25.76)':
     dependencies:
-      '@ai-sdk/provider': 4.0.10
-      '@ai-sdk/provider-utils': 5.0.36(zod@3.25.76)
+      '@ai-sdk/provider': 4.0.40
+      '@ai-sdk/provider-utils': 5.0.88(zod@3.25.76)
       '@vercel/oidc': 3.2.0
       zod: 3.25.76
 
@@ -3077,20 +3083,19 @@ snapshots:
       undici: 7.29.1
       zod: 3.25.76
 
-  '@ai-sdk/provider-utils@5.0.36(zod@3.25.76)':
+  '@ai-sdk/provider-utils@5.0.88(zod@3.25.76)':
     dependencies:
-      '@ai-sdk/provider': 4.0.10
+      '@ai-sdk/provider': 4.0.40
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
       eventsource-parser: 3.1.1
-      undici: 7.29.1
       zod: 3.25.76
 
-  '@ai-sdk/provider@4.0.10':
+  '@ai-sdk/provider@4.0.3':
     dependencies:
       json-schema: 0.4.0
 
-  '@ai-sdk/provider@4.0.3':
+  '@ai-sdk/provider@4.0.40':
     dependencies:
       json-schema: 0.4.0
 
@@ -3273,33 +3278,33 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@convex-dev/agent@0.7.2(@ai-sdk/provider-utils@5.0.36(zod@3.25.76))(@ai-sdk/provider@4.0.10)(ai@7.0.93(zod@3.25.76))(convex-helpers@0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.45.0(react@19.2.8))(react@19.2.8)':
+  '@convex-dev/agent@0.7.12-beta.0(@ai-sdk/provider-utils@5.0.88(zod@3.25.76))(@ai-sdk/provider@4.0.40)(ai@7.1.1(zod@3.25.76))(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.51.1(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@ai-sdk/provider': 4.0.10
-      '@ai-sdk/provider-utils': 5.0.36(zod@3.25.76)
-      ai: 7.0.93(zod@3.25.76)
-      convex: 1.45.0(react@19.2.8)
-      convex-helpers: 0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76)
+      '@ai-sdk/provider': 4.0.40
+      '@ai-sdk/provider-utils': 5.0.88(zod@3.25.76)
+      ai: 7.1.1(zod@3.25.76)
+      convex: 1.51.1(react@19.2.8)
+      convex-helpers: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76)
     optionalDependencies:
       '@ungap/structured-clone': 1.4.0
       react: 19.2.8
 
-  '@convex-dev/ai-sdk-provider@0.2.0-alpha.1(ai@7.0.93(zod@3.25.76))(convex@1.45.0(react@19.2.8))(zod@3.25.76)':
+  '@convex-dev/ai-sdk-provider@0.2.0-alpha.1(ai@7.1.1(zod@3.25.76))(convex@1.51.1(react@19.2.8))(zod@3.25.76)':
     dependencies:
       '@ai-sdk/anthropic': 4.0.40(zod@3.25.76)
       '@ai-sdk/openai': 4.0.45(zod@3.25.76)
       '@ai-sdk/openai-compatible': 3.0.14(zod@3.25.76)
-      ai: 7.0.93(zod@3.25.76)
-      convex: 1.45.0(react@19.2.8)
+      ai: 7.1.1(zod@3.25.76)
+      convex: 1.51.1(react@19.2.8)
     transitivePeerDependencies:
       - zod
 
-  '@convex-dev/auth@0.0.95(@auth/core@0.41.1)(convex@1.45.0(react@19.2.8))(react@19.2.8)':
+  '@convex-dev/auth@0.0.95(@auth/core@0.41.1)(convex@1.51.1(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@auth/core': 0.41.1
       '@oslojs/crypto': 1.0.1
       '@oslojs/encoding': 1.1.0
-      convex: 1.45.0(react@19.2.8)
+      convex: 1.51.1(react@19.2.8)
       cookie: 1.1.1
       is-network-error: 1.3.2
       jose: 5.10.0
@@ -3311,38 +3316,38 @@ snapshots:
     optionalDependencies:
       react: 19.2.8
 
-  '@convex-dev/batch-worker@0.2.2(convex@1.45.0(react@19.2.8))(react@19.2.8)':
+  '@convex-dev/batch-worker@0.2.2(convex@1.51.1(react@19.2.8))(react@19.2.8)':
     dependencies:
-      convex: 1.45.0(react@19.2.8)
+      convex: 1.51.1(react@19.2.8)
       react: 19.2.8
 
-  '@convex-dev/eslint-plugin@4.0.0(convex@1.45.0(react@19.2.8))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)':
+  '@convex-dev/eslint-plugin@4.0.0(convex@1.51.1(react@19.2.8))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)':
     dependencies:
       '@typescript-eslint/types': 8.58.2
       '@typescript-eslint/utils': 8.58.2(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
-      convex: 1.45.0(react@19.2.8)
+      convex: 1.51.1(react@19.2.8)
     transitivePeerDependencies:
       - eslint
       - supports-color
       - typescript
 
-  '@convex-dev/static-hosting@0.2.1(convex@1.45.0(react@19.2.8))(react@19.2.8)':
+  '@convex-dev/static-hosting@0.2.1(convex@1.51.1(react@19.2.8))(react@19.2.8)':
     dependencies:
-      convex: 1.45.0(react@19.2.8)
+      convex: 1.51.1(react@19.2.8)
       react: 19.2.8
 
-  '@convex-dev/workflow@0.4.6(@convex-dev/workpool@0.4.11(convex-helpers@0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.45.0(react@19.2.8))(react@19.2.8))(convex-helpers@0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.45.0(react@19.2.8))':
+  '@convex-dev/workflow@0.4.6(@convex-dev/workpool@0.4.11(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.51.1(react@19.2.8))(react@19.2.8))(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.51.1(react@19.2.8))':
     dependencies:
-      '@convex-dev/workpool': 0.4.11(convex-helpers@0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.45.0(react@19.2.8))(react@19.2.8)
+      '@convex-dev/workpool': 0.4.11(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.51.1(react@19.2.8))(react@19.2.8)
       async-channel: 0.2.0
-      convex: 1.45.0(react@19.2.8)
-      convex-helpers: 0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76)
+      convex: 1.51.1(react@19.2.8)
+      convex-helpers: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76)
 
-  '@convex-dev/workpool@0.4.11(convex-helpers@0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.45.0(react@19.2.8))(react@19.2.8)':
+  '@convex-dev/workpool@0.4.11(convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76))(convex@1.51.1(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@convex-dev/batch-worker': 0.2.2(convex@1.45.0(react@19.2.8))(react@19.2.8)
-      convex: 1.45.0(react@19.2.8)
-      convex-helpers: 0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76)
+      '@convex-dev/batch-worker': 0.2.2(convex@1.51.1(react@19.2.8))(react@19.2.8)
+      convex: 1.51.1(react@19.2.8)
+      convex-helpers: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76)
     transitivePeerDependencies:
       - react
 
@@ -3476,9 +3481,9 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@exalabs/convex-exa@0.1.1(convex@1.45.0(react@19.2.8))(zod@3.25.76)':
+  '@exalabs/convex-exa@0.1.1(convex@1.51.1(react@19.2.8))(zod@3.25.76)':
     dependencies:
-      convex: 1.45.0(react@19.2.8)
+      convex: 1.51.1(react@19.2.8)
       zod: 3.25.76
       zod-to-json-schema: 3.25.2(zod@3.25.76)
 
@@ -4630,11 +4635,11 @@ snapshots:
 
   acorn@8.18.0: {}
 
-  ai@7.0.93(zod@3.25.76):
+  ai@7.1.1(zod@3.25.76):
     dependencies:
-      '@ai-sdk/gateway': 4.0.75(zod@3.25.76)
-      '@ai-sdk/provider': 4.0.10
-      '@ai-sdk/provider-utils': 5.0.36(zod@3.25.76)
+      '@ai-sdk/gateway': 4.0.163(zod@3.25.76)
+      '@ai-sdk/provider': 4.0.40
+      '@ai-sdk/provider-utils': 5.0.88(zod@3.25.76)
       zod: 3.25.76
 
   ajv@6.15.0:
@@ -4731,20 +4736,21 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  convex-helpers@0.1.124(@standard-schema/spec@1.1.0)(convex@1.45.0(react@19.2.8))(react@19.2.8)(typescript@5.9.3)(zod@3.25.76):
+  convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.51.1(react@19.2.8))(prettier@3.9.6)(react@19.2.8)(typescript@5.9.3)(zod@3.25.76):
     dependencies:
-      convex: 1.45.0(react@19.2.8)
+      convex: 1.51.1(react@19.2.8)
     optionalDependencies:
       '@standard-schema/spec': 1.1.0
+      prettier: 3.9.6
       react: 19.2.8
       typescript: 5.9.3
       zod: 3.25.76
 
-  convex-test@0.0.56(convex@1.45.0(react@19.2.8)):
+  convex-test@0.0.56(convex@1.51.1(react@19.2.8)):
     dependencies:
-      convex: 1.45.0(react@19.2.8)
+      convex: 1.51.1(react@19.2.8)
 
-  convex@1.45.0(react@19.2.8):
+  convex@1.51.1(react@19.2.8):
     dependencies:
       esbuild: 0.27.0
       prettier: 3.9.6
