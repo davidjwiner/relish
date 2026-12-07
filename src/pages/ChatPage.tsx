@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  useAction,
-  useMutation,
-  useQuery,
-  useConvexConnectionState,
-} from 'convex/react';
+import { useMutation, useQuery, useConvexConnectionState } from 'convex/react';
 import {
   useUIMessages,
   optimisticallySendMessage,
@@ -14,7 +9,6 @@ import {
   AssistantRuntimeProvider,
   useExternalStoreRuntime,
 } from '@assistant-ui/react';
-import { ConvexError } from 'convex/values';
 import { api } from '../../convex/_generated/api';
 import { ChatThread } from '../chat/Thread';
 import { useChatDrafts } from '../chat/ChatDrafts';
@@ -45,7 +39,7 @@ function Conversation({ initialThreadId }: { initialThreadId?: string }) {
         });
     },
   );
-  const generate = useAction(api.chat.generate);
+  const retry = useMutation(api.chat.retry);
   const stop = useMutation(api.chat.stop);
   const { isWebSocketConnected: connected } = useConvexConnectionState();
   const [pending, setPending] = useState(false);
@@ -64,41 +58,35 @@ function Conversation({ initialThreadId }: { initialThreadId?: string }) {
     };
   }, []);
   const streaming = results.some((m) => m.status === 'streaming');
-  const running = pending || streaming;
+  // The reply now runs server-side; its message exists as 'pending' from the
+  // moment the turn starts, so the thread itself tells us it's running.
+  const replying = results.some((m) => m.status === 'pending');
+  const running = pending || replying || streaming;
   const loading =
     !!threadId &&
     (thread === undefined ||
       (thread !== null && status === 'LoadingFirstPage'));
-  const last = results.at(-1);
-  const lastUser = results.filter((m) => m.role === 'user').at(-1);
-  // Retry uses the Agent message ID; there is no separate request record.
-  const retryPrompt =
-    last && (last.role === 'user' || last.status === 'failed' || error)
-      ? lastUser?.id
-      : undefined;
-  async function generateReply(
-    promptMessageId: string,
-    targetThreadId = threadId,
-  ) {
-    if (!targetThreadId) return;
-    setPending(true);
+  // A turn can fail before writing any assistant message (e.g. gateway down),
+  // so the outcome comes from the server, not from the message list.
+  const replyFailure = thread?.replyFailure ?? null;
+  const canRetry = replyFailure === 'failed';
+  const shownError =
+    error ||
+    (replyFailure === 'failed'
+      ? 'Your message is saved, but the reply didn’t finish. You can retry.'
+      : replyFailure === 'exhausted'
+        ? 'The reply couldn’t be completed. Try sending your message again.'
+        : '');
+  async function retryReply() {
+    if (!threadId) return;
     setError('');
     try {
-      await generate({ threadId: targetThreadId, promptMessageId });
-      if (mounted.current && !initialThreadId)
-        navigate(`/chat/${targetThreadId}`, { replace: true });
-    } catch (cause) {
-      if (mounted.current)
+      if (!(await retry({ threadId })) && mounted.current)
         setError(
-          cause instanceof ConvexError && cause.data === 'GATEWAY_UNAVAILABLE'
-            ? 'Relish’s AI service isn’t available yet. Please try again later.'
-            : 'Your message is saved, but the reply didn’t finish. You can retry.',
+          'This reply can’t be retried. Try sending your message again.',
         );
-    } finally {
-      if (mounted.current) {
-        setPending(false);
-        setStopping(false);
-      }
+    } catch {
+      if (mounted.current) setError('Couldn’t retry. Please try again.');
     }
   }
 
@@ -139,8 +127,10 @@ function Conversation({ initialThreadId }: { initialThreadId?: string }) {
       if (mounted.current) {
         setThreadId(saved.threadId);
         setSaving(false);
+        setPending(false);
+        if (!initialThreadId)
+          navigate(`/chat/${saved.threadId}`, { replace: true });
       }
-      await generateReply(saved.promptMessageId, saved.threadId);
       busy.current = false;
     },
     onCancel: async () => {
@@ -205,7 +195,7 @@ function Conversation({ initialThreadId }: { initialThreadId?: string }) {
           stopping={stopping}
           submitting={saving}
           loading={loading}
-          error={error}
+          error={shownError}
           connected={connected}
           loadingMore={status === 'LoadingMore'}
           onLoadMore={
@@ -217,11 +207,7 @@ function Conversation({ initialThreadId }: { initialThreadId?: string }) {
             drafts.set(draftKey, text);
             setDraftLength(text.length);
           }}
-          onRetry={
-            !running && retryPrompt
-              ? () => void generateReply(retryPrompt)
-              : undefined
-          }
+          onRetry={!running && canRetry ? () => void retryReply() : undefined}
         />
       </div>
     </AssistantRuntimeProvider>

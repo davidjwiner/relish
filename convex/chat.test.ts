@@ -21,6 +21,17 @@ vi.mock('@convex-dev/ai-sdk-provider', async () => {
       }),
   };
 });
+
+// Durable turns run as scheduled jobs; let them (and follow-ups) finish.
+async function drain(t: {
+  finishInProgressScheduledFunctions: () => Promise<void>;
+}) {
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 5));
+    await t.finishInProgressScheduledFunctions();
+  }
+}
+
 const modules = import.meta.glob('./**/*.ts');
 async function setup() {
   const t = convexTest(schema, modules);
@@ -72,9 +83,9 @@ describe('Agent chat proof of concept', () => {
     await expect(
       b.mutation(api.chat.send, { ...input, threadId: saved.threadId }),
     ).rejects.toThrow('CONVERSATION_UNAVAILABLE');
-    await expect(b.action(api.chat.generate, saved)).rejects.toThrow(
-      'CONVERSATION_UNAVAILABLE',
-    );
+    await expect(
+      b.mutation(api.chat.retry, { threadId: saved.threadId }),
+    ).rejects.toThrow('CONVERSATION_UNAVAILABLE');
     await expect(
       b.mutation(api.chat.stop, { threadId: saved.threadId }),
     ).rejects.toThrow('CONVERSATION_UNAVAILABLE');
@@ -153,7 +164,7 @@ describe('Agent chat proof of concept', () => {
   it('saves and generates directly through Agent without application chat tables', async () => {
     const { t, a } = await setup();
     const saved = await a.mutation(api.chat.send, input);
-    await a.action(api.chat.generate, saved);
+    await drain(t);
     const messages = await t.run((ctx) =>
       listMessages(ctx, components.agent, {
         threadId: saved.threadId,
@@ -166,11 +177,11 @@ describe('Agent chat proof of concept', () => {
     expect(
       messages.page.some((m) => m.text?.includes('Gregory Alan Isakov')),
     ).toBe(true);
-    const followup = await a.mutation(api.chat.send, {
+    await a.mutation(api.chat.send, {
       threadId: saved.threadId,
       prompt: 'Why that artist?',
     });
-    await a.action(api.chat.generate, followup);
+    await drain(t);
     const page = await a.query(api.chat.listMessages, {
       threadId: saved.threadId,
       paginationOpts: { cursor: null, numItems: 30 },
@@ -179,25 +190,34 @@ describe('Agent chat proof of concept', () => {
   });
   it('keeps the saved prompt when gateway access fails and retries without resending it', async () => {
     const { t, a } = await setup();
-    const saved = await a.mutation(api.chat.send, input);
     vi.mocked(getServiceToken).mockRejectedValueOnce(
       new Error('Gateway disabled'),
     );
-    await expect(a.action(api.chat.generate, saved)).rejects.toThrow(
-      'GATEWAY_UNAVAILABLE',
-    );
-    await a.action(api.chat.generate, saved);
-    const messages = await t.run((ctx) =>
-      listMessages(ctx, components.agent, {
-        threadId: saved.threadId,
-        paginationOpts: { cursor: null, numItems: 30 },
-      }),
-    );
+    const saved = await a.mutation(api.chat.send, input);
+    await drain(t);
+    // ConvexError failures aren't auto-retried, and since it failed before the
+    // model ran there's no assistant message: the outcome comes from the hook.
     expect(
-      messages.page.filter((m) => m.message?.role === 'user'),
-    ).toHaveLength(1);
+      await a.query(api.chat.getThread, { threadId: saved.threadId }),
+    ).toMatchObject({ replyFailure: 'failed' });
+    expect(await a.mutation(api.chat.retry, { threadId: saved.threadId })).toBe(
+      true,
+    );
+    await drain(t);
+    expect(
+      await a.query(api.chat.getThread, { threadId: saved.threadId }),
+    ).toMatchObject({ replyFailure: null });
+    const page = await a.query(api.chat.listMessages, {
+      threadId: saved.threadId,
+      paginationOpts: { cursor: null, numItems: 30 },
+    });
+    expect(page.page.filter((m) => m.role === 'user')).toHaveLength(1);
+    expect(page.page.at(-1)).toMatchObject({
+      role: 'assistant',
+      status: 'success',
+    });
   });
-  it('validates prompts and prevents generating against a message in another thread', async () => {
+  it('validates prompts', async () => {
     const { a } = await setup();
     expect(
       await a.query(api.chat.getThread, { threadId: 'invalid-thread' }),
@@ -207,14 +227,6 @@ describe('Agent chat proof of concept', () => {
     );
     await expect(
       a.mutation(api.chat.send, { prompt: 'a'.repeat(8001) }),
-    ).rejects.toThrow('INVALID_MESSAGE');
-    const first = await a.mutation(api.chat.send, input);
-    const second = await a.mutation(api.chat.send, input);
-    await expect(
-      a.action(api.chat.generate, {
-        threadId: first.threadId,
-        promptMessageId: second.promptMessageId,
-      }),
     ).rejects.toThrow('INVALID_MESSAGE');
   });
 });

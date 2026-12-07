@@ -34,6 +34,15 @@ vi.mock('ai', async (original) => ({
   }),
 }));
 
+// `send` now schedules the durable chat reply; keep it off the network.
+vi.mock('@convex-dev/ai-sdk-provider', async () => {
+  const { mockModel } = await import('@convex-dev/agent');
+  return {
+    convexGateway: () =>
+      mockModel({ content: [{ type: 'text', text: 'Lovely pick.' }] }),
+  };
+});
+
 const modules = import.meta.glob('./**/*.ts');
 
 async function setup() {
@@ -55,6 +64,16 @@ describe('background conversation preference extraction', () => {
       const saved = await user.mutation(api.chat.send, {
         prompt: 'I love Adrianne Lenker.',
       });
+      const listThread = () =>
+        t.run((ctx) =>
+          listMessages(ctx, components.agent, {
+            threadId: saved.threadId,
+            paginationOpts: { cursor: null, numItems: 30 },
+          }),
+        );
+      // Let the durable chat reply settle first, so we only measure extraction.
+      await t.finishAllScheduledFunctions(() => vi.runAllTimers());
+      const before = (await listThread()).page.map((m) => m._id);
       expect(
         await user.mutation(api.preferenceWorkflows.requestExtraction, {}),
       ).toMatchObject({ started: 1, inProgress: false });
@@ -69,15 +88,7 @@ describe('background conversation preference extraction', () => {
         reaction: 'like',
         sourceMessageId: saved.promptMessageId,
       });
-      const messages = await t.run((ctx) =>
-        listMessages(ctx, components.agent, {
-          threadId: saved.threadId,
-          paginationOpts: { cursor: null, numItems: 30 },
-        }),
-      );
-      expect(messages.page.map((message) => message.message?.role)).toEqual([
-        'user',
-      ]);
+      expect((await listThread()).page.map((m) => m._id)).toEqual(before);
     } finally {
       vi.useRealTimers();
     }

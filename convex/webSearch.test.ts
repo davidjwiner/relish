@@ -52,6 +52,16 @@ vi.mock('@convex-dev/ai-sdk-provider', async () => {
   };
 });
 
+// Durable turns run as scheduled jobs; let them (and follow-ups) finish.
+async function drain(t: {
+  finishInProgressScheduledFunctions: () => Promise<void>;
+}) {
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 5));
+    await t.finishInProgressScheduledFunctions();
+  }
+}
+
 it.each([false, true])(
   'returns inline search results to the model and persists the answer (failure: %s)',
   async (failure) => {
@@ -83,7 +93,7 @@ it.each([false, true])(
     const saved = await a.mutation(api.chat.send, {
       prompt: 'Research Noah Kahan latest album',
     });
-    await a.action(api.chat.generate, saved);
+    await drain(t);
     expect(search).toHaveBeenCalledTimes(1);
     expect(search.mock.calls[0][1]).toMatchObject({
       query: 'Noah Kahan latest album',
